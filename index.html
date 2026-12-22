@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KSOF 2026 — Official Club</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: #131214;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.25);
+      --text: #f5f2eb;
+      --muted: #a19b8c;
+      --pitch: #122119;
+      --line: rgba(245, 242, 235, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #1d1810, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      justify-content: space-between; align-items: center;
+      border: 1px solid var(--gold-soft);
+      background: rgba(19, 18, 20, 0.92);
+      border-radius: 16px; padding: 16px 20px; margin-bottom: 16px;
+    }
+    .brand h1 { color: var(--gold); font-size: 1.5rem; letter-spacing: 1px; }
+    .brand p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, input, select {
+      font: inherit; border-radius: 10px;
+      border: 1px solid var(--gold-soft);
+      background: #1c1a1e; color: var(--text); padding: 9px 13px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.18s ease; }
+    button:hover { border-color: var(--gold); transform: translateY(-1px); }
+    button.primary { background: var(--gold); color: #111; border-color: var(--gold); }
+    button.active { outline: 2px solid var(--gold); background: #2b2412; }
+
+    .bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      justify-content: space-between; margin-bottom: 14px;
+    }
+    .swap-banner {
+      display: none; width: 100%; gap: 8px; flex-wrap: wrap;
+      align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(212, 175, 55, 0.14); border: 1px solid var(--gold);
+      margin-bottom: 12px;
+    }
+    .swap-banner.show { display: flex; }
+
+    .pitch {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; min-height: 440px;
+      border-radius: 18px; overflow: hidden;
+      border: 2px solid var(--gold-soft);
+      background:
+        repeating-linear-gradient(to bottom, #13241b 0 48px, #0f1d16 48px 96px);
+      margin-bottom: 16px;
+    }
+    .pitch::before {
+      content: ""; position: absolute; inset: 16px;
+      border: 1.5px solid var(--line); border-radius: 10px; pointer-events: none;
+    }
+    .pitch::after {
+      content: ""; position: absolute; left: 16px; right: 16px; top: 50%;
+      height: 1.5px; background: var(--line); pointer-events: none;
+    }
+    .node {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 84px; text-align: center; cursor: pointer;
+      transition: left 0.35s ease, top 0.35s ease, transform 0.2s ease;
+      z-index: 2;
+    }
+    .node.selected .shirt { outline: 3px solid #fff; box-shadow: 0 0 18px var(--gold); }
+    .shirt {
+      width: 46px; height: 46px; margin: 0 auto 4px;
+      border-radius: 50%; display: grid; place-items: center;
+      background: linear-gradient(145deg, #25221b, #0e0d0c);
+      border: 2px solid var(--gold); color: var(--gold); font-weight: 800;
+    }
+    .node .name {
+      font-size: 0.72rem; background: rgba(0, 0, 0, 0.78);
+      padding: 2px 6px; border-radius: 6px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .node .pos { font-size: 0.65rem; color: var(--gold); }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--gold-soft);
+      border-radius: 16px; padding: 16px; margin-bottom: 16px;
+    }
+    .coach-card {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 12px;
+      background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(19,18,20,0.96));
+      border: 1.5px solid var(--gold); border-radius: 16px;
+      padding: 16px 20px; margin-bottom: 16px;
+    }
+    .coach-card h2 { color: var(--gold); font-size: 1.25rem; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    .player-tile {
+      border: 1px solid rgba(212, 175, 55, 0.22); background: #19181b;
+      border-radius: 12px; padding: 10px 12px; cursor: pointer;
+    }
+    .player-tile.selected { outline: 2px solid var(--gold); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.show { display: grid; }
+    .modal {
+      width: min(440px, 100%); background: var(--panel);
+      border: 1px solid var(--gold); border-radius: 16px; padding: 20px;
+    }
+    .form-grid { display: grid; gap: 10px; margin-top: 12px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--gold); color: #111; font-weight: 700;
+      padding: 9px 16px; border-radius: 999px; display: none; z-index: 100;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>KSOF 2026</h1>
+        <p>K S O F For Ever • One Family, One Team</p>
+      </div>
+      <div class="actions">
+        <span id="authBadge" class="muted" style="align-self:center;">زائر</span>
+        <button id="loginBtn" class="primary">دخول الأدمن</button>
+        <button id="logoutBtn" style="display:none;">خروج</button>
+      </div>
+    </header>
+
+    <div class="bar">
+      <div class="actions" id="formationBtns">
+        <button data-form="4-3-3" class="active">4-3-3</button>
+        <button data-form="3-5-2">3-5-2</button>
+        <button data-form="4-1-2-1-2">4-1-2-1-2</button>
+      </div>
+      <div class="actions">
+        <button id="swapToggleBtn" style="display:none;">تبديل اللاعبين</button>
+        <button id="saveCloudBtn" class="primary" style="display:none;">حفظ التعديلات في السحابة</button>
+      </div>
+    </div>
+
+    <div id="swapBanner" class="swap-banner">
+      <span id="swapHint">اختر اللاعب الأول ثم الثاني للتبديل بالاسم والرقم والـ PSN.</span>
+      <button id="cancelSwapBtn">إنهاء التبديل</button>
+    </div>
+
+    <section class="pitch" id="pitch"></section>
+
+    <section class="coach-card">
+      <div>
+        <div class="muted">المدير الفني • HEAD COACH</div>
+        <h2>ABOJAMAL</h2>
+      </div>
+      <div class="muted">القيادة الفنية — موسم 2026</div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="flex-wrap:wrap;">
+        <h3>قائمة اللاعبين (25)</h3>
+        <input id="searchInput" type="search" placeholder="ابحث بالاسم، PSN، رقم، أو مركز..." style="min-width:240px;" />
+      </div>
+      <div id="rosterGrid" class="grid"></div>
+    </section>
+  </div>
+
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>تسجيل دخول الأدمن</h3>
+      <div class="form-grid">
+        <input id="emailInput" type="email" value="mj458432@gmail.com" placeholder="البريد الإلكتروني" />
+        <input id="passInput" type="password" placeholder="كلمة المرور" />
+        <div class="row">
+          <button id="submitLogin" class="primary">دخول</button>
+          <button id="closeLogin">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="playerModal" class="modal-backdrop">
+    <div class="modal" id="playerModalBody"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "REPLACE_WITH_YOUR_API_KEY",
+      authDomain: "ksof-aa776.firebaseapp.com",
+      projectId: "ksof-aa776",
+      storageBucket: "ksof-aa776.appspot.com",
+      appId: "REPLACE_WITH_YOUR_APP_ID"
+    };
+
+    const FORMATIONS = {
+      "4-3-3": [
+        { x: 50, y: 90 }, { x: 86, y: 74 }, { x: 14, y: 74 }, { x: 36, y: 78 }, { x: 64, y: 78 },
+        { x: 50, y: 58 }, { x: 76, y: 26 }, { x: 28, y: 52 }, { x: 50, y: 20 }, { x: 72, y: 52 }, { x: 24, y: 26 }
+      ],
+      "3-5-2": [
+        { x: 50, y: 90 }, { x: 88, y: 54 }, { x: 12, y: 54 }, { x: 30, y: 76 }, { x: 50, y: 78 },
+        { x: 70, y: 76 }, { x: 66, y: 26 }, { x: 35, y: 52 }, { x: 34, y: 26 }, { x: 65, y: 52 }, { x: 50, y: 44 }
+      ],
+      "4-1-2-1-2": [
+        { x: 50, y: 90 }, { x: 86, y: 74 }, { x: 14, y: 74 }, { x: 36, y: 78 }, { x: 64, y: 78 },
+        { x: 50, y: 63 }, { x: 66, y: 26 }, { x: 32, y: 48 }, { x: 34, y: 26 }, { x: 68, y: 48 }, { x: 50, y: 34 }
+      ]
+    };
+
+    const DEMO_PLAYERS = [
+      { id: "p1", num: 1, name: "See ILove You", psnId: "See_ILove_You", pos: "GK", secondaryPos: "", status: "starter", slotIndex: 0 },
+      { id: "p2", num: 2, name: "cTari8", psnId: "cTari8", pos: "RB", secondaryPos: "CM", status: "starter", slotIndex: 1 },
+      { id: "p3", num: 3, name: "nHrbe", psnId: "nHrbe", pos: "LB", secondaryPos: "", status: "starter", slotIndex: 2 },
+      { id: "p4", num: 4, name: "IIDaMb", psnId: "IIDaMb", pos: "CB", secondaryPos: "", status: "starter", slotIndex: 3 },
+      { id: "p5", num: 5, name: "twtte", psnId: "twtte", pos: "CB", secondaryPos: "", status: "starter", slotIndex: 4 },
+      { id: "p6", num: 6, name: "IIRW8-", psnId
